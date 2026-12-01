@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ziza Storage",
-  description: "Your private home for files and memories.",
+  title: "Ziza Vault",
+  description: "Your private cloud for files and memories.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

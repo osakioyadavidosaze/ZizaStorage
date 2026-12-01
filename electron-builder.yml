@@ -1,0 +1,23 @@
+appId: com.zizavault.app
+productName: Ziza Vault
+directories:
+  output: release
+files:
+  - electron/**
+  - out/**
+  - package.json
+win:
+  target:
+    - target: nsis
+    - target: appx
+  artifactName: Ziza-Vault-${version}-Windows-${arch}.${ext}
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+appx:
+  artifactName: Ziza-Vault-${version}-Windows-${arch}.msix
+  applicationId: ZizaVault
+  displayName: Ziza Vault
+  publisherDisplayName: Ziza
+  identityName: Ziza.Vault
+  publisher: CN=Ziza

@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { VaultClient } from "@/components/dashboard/VaultClient";
 
 export default function Home() {
-  redirect("/dashboard");
+  return <VaultClient />;
 }

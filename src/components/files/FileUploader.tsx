@@ -9,6 +9,7 @@ import {
   FileText,
   ImagePlus,
   LoaderCircle,
+  Music2,
   Upload,
   Video,
   X,
@@ -21,8 +22,8 @@ import { formatBytes, safeStorageFileName } from "@/lib/files";
 const STORAGE_BUCKET = "vault";
 const ACCEPTED_TYPES = [
   "image/*",
-  "video/mp4",
-  "video/webm",
+  "video/*",
+  "audio/*",
   "application/pdf",
   "application/zip",
   "application/x-zip-compressed",
@@ -78,6 +79,7 @@ type QueuedFile = {
 
 type FileUploaderProps = {
   folderId?: string | null;
+  remainingBytes?: number;
   onUploadComplete?: () => void | Promise<void>;
 };
 
@@ -87,8 +89,8 @@ function isSupportedFile(file: File) {
 
   return (
     type.startsWith("image/") ||
-    type === "video/mp4" ||
-    type === "video/webm" ||
+    type.startsWith("video/") ||
+    type.startsWith("audio/") ||
     type === "application/pdf" ||
     type.includes("zip") ||
     type.includes("7z") ||
@@ -146,6 +148,7 @@ function uploadWithProgress(
 
 export function FileUploader({
   folderId = null,
+  remainingBytes = Number.POSITIVE_INFINITY,
   onUploadComplete,
 }: FileUploaderProps) {
   const [files, setFiles] = useState<QueuedFile[]>([]);
@@ -231,7 +234,7 @@ export function FileUploader({
     userId: string,
     accessToken: string,
   ): Promise<boolean> {
-    const storagePath = `${userId}/${crypto.randomUUID()}-${safeStorageFileName(item.file.name)}`;
+    const storagePath = `${userId}/${Date.now()}_${crypto.randomUUID()}_${safeStorageFileName(item.file.name)}`;
     let cleanupNeeded = true;
 
     updateFile(item.id, { status: "uploading", progress: 0, error: undefined });
@@ -280,6 +283,14 @@ export function FileUploader({
   async function startUploads() {
     const pending = files.filter((item) => item.status === "queued" || item.status === "error");
     if (!pending.length || isUploading) return;
+
+    const requestedBytes = pending.reduce((total, item) => total + item.file.size, 0);
+    if (requestedBytes > remainingBytes) {
+      setSelectionError(
+        `These files need ${formatBytes(requestedBytes)}, but only ${formatBytes(Math.max(0, remainingBytes))} remain in your vault.`,
+      );
+      return;
+    }
 
     setIsUploading(true);
     setSelectionError("");
@@ -332,7 +343,7 @@ export function FileUploader({
         <div>
           <h2 className="text-lg font-semibold text-slate-900">Add files to your vault</h2>
           <p className="mt-1 text-sm text-slate-500">
-            Images, MP4/WebM videos, PDFs, archives, and common documents.
+            Photos, videos, audio, PDFs, archives, and common documents.
           </p>
         </div>
         <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
@@ -529,6 +540,8 @@ function FilePreview({ item }: { item: QueuedFile }) {
       ? Archive
       : extension === "pdf" || DOCUMENT_EXTENSIONS.has(extension ?? "")
         ? FileText
+        : type.startsWith("audio/")
+          ? Music2
         : type.startsWith("video/")
           ? Video
           : type.startsWith("image/")

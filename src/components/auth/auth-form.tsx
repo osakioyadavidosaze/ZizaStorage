@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
+  AtSign,
   Eye,
   EyeOff,
   LoaderCircle,
@@ -30,6 +31,9 @@ export function AuthForm({ mode, initialErrorCode }: AuthFormProps) {
   const router = useRouter();
   const isSignup = mode === "signup";
   const [email, setEmail] = useState("");
+  const [identity, setIdentity] = useState("");
+  const [username, setUsername] = useState("");
+  const [zizaNumber, setZizaNumber] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -46,15 +50,30 @@ export function AuthForm({ mode, initialErrorCode }: AuthFormProps) {
 
     try {
       const supabase = createClient();
+      const loginEmail = identity.includes("@")
+        ? identity.trim()
+        : /^\+?[0-9][0-9\s()-]+$/.test(identity.trim())
+          ? identity.trim().replace(/[\s()-]/g, "")
+          : `${identity.trim().replace(/^@/, "").toLowerCase()}@login.ziza.invalid`;
       const { data, error } = isSignup
         ? await supabase.auth.signUp({
-            email,
+            email: email.trim(),
             password,
             options: {
-              emailRedirectTo: `${window.location.origin}/auth/callback`,
+              emailRedirectTo: `${window.location.origin}/auth/callback/`,
+              data: {
+                username: username.trim().toLowerCase(),
+                ziza_number: zizaNumber.trim(),
+                display_name: username.trim(),
+              },
             },
           })
-        : await supabase.auth.signInWithPassword({ email, password });
+        : /^\+?[0-9][0-9\s()-]+$/.test(identity.trim())
+          ? await supabase.auth.signInWithPassword({
+              phone: loginEmail,
+              password,
+            })
+          : await supabase.auth.signInWithPassword({ email: loginEmail, password });
 
       if (error) {
         if (isSignup) {
@@ -69,7 +88,7 @@ export function AuthForm({ mode, initialErrorCode }: AuthFormProps) {
         return;
       }
 
-      router.replace("/dashboard");
+      router.replace("/vault/");
       router.refresh();
     } catch (error) {
       console.error(
@@ -95,7 +114,7 @@ export function AuthForm({ mode, initialErrorCode }: AuthFormProps) {
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10">
               <ShieldCheck className="h-5 w-5 text-indigo-200" />
             </span>
-            <span className="text-lg">Ziza Storage</span>
+            <span className="text-lg">Ziza Vault</span>
           </Link>
 
           <div className="max-w-sm">
@@ -122,7 +141,7 @@ export function AuthForm({ mode, initialErrorCode }: AuthFormProps) {
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-50 text-indigo-700">
                 <ShieldCheck className="h-5 w-5" />
               </span>
-              Ziza Storage
+              Ziza Vault
             </Link>
 
             <div className="mb-8">
@@ -140,21 +159,64 @@ export function AuthForm({ mode, initialErrorCode }: AuthFormProps) {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5">
+              {isSignup ? (
+                <>
+                  <div>
+                    <label htmlFor="username" className="mb-2 block text-sm font-medium text-slate-700">
+                      Username
+                    </label>
+                    <div className="relative">
+                      <AtSign className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
+                      <input
+                        id="username"
+                        name="username"
+                        type="text"
+                        autoComplete="username"
+                        required
+                        minLength={3}
+                        maxLength={32}
+                        pattern="[A-Za-z0-9_.-]+"
+                        value={username}
+                        onChange={(event) => setUsername(event.target.value)}
+                        placeholder="yourname"
+                        className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
+                      />
+                    </div>
+                    <p className="mt-1 text-xs text-slate-400">Your username and Ziza Number are sent as profile metadata.</p>
+                  </div>
+                  <div>
+                    <label htmlFor="ziza-number" className="mb-2 block text-sm font-medium text-slate-700">
+                      Ziza Number <span className="font-normal text-slate-400">· optional</span>
+                    </label>
+                    <input
+                      id="ziza-number"
+                      name="ziza_number"
+                      type="text"
+                      value={zizaNumber}
+                      onChange={(event) => setZizaNumber(event.target.value)}
+                      placeholder="Your Ziza Number"
+                      className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
+                    />
+                  </div>
+                </>
+              ) : null}
               <div>
                 <label htmlFor="email" className="mb-2 block text-sm font-medium text-slate-700">
-                  Email address
+                  {isSignup ? "Email address" : "Ziza Number, username, or email"}
                 </label>
                 <div className="relative">
                   <Mail className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
                   <input
                     id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
+                    name={isSignup ? "email" : "identity"}
+                    type={isSignup ? "email" : "text"}
+                    autoComplete={isSignup ? "email" : "username"}
                     required
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    placeholder="you@example.com"
+                    value={isSignup ? email : identity}
+                    onChange={(event) =>
+                      isSignup ? setEmail(event.target.value) : setIdentity(event.target.value)
+                    }
+                    placeholder={isSignup ? "you@example.com" : "Username, Ziza Number, or email"}
                     className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
                   />
                 </div>
@@ -229,7 +291,7 @@ export function AuthForm({ mode, initialErrorCode }: AuthFormProps) {
             </form>
 
             <p className="mt-7 text-center text-sm text-slate-500">
-              {isSignup ? "Already have an account?" : "New to Ziza Storage?"}{" "}
+              {isSignup ? "Already have an account?" : "New to Ziza Vault?"}{" "}
               <Link
                 href={isSignup ? "/login" : "/signup"}
                 className="font-semibold text-indigo-700 hover:text-indigo-900"
