@@ -1417,3 +1417,148 @@ button {
     font-size: 9px;
   }
 }
+
+/* ── Hamburger button (hidden on desktop) ── */
+.vault-hamburger {
+  display: none;
+}
+
+@media (max-width: 680px) {
+  .vault-hamburger {
+    display: grid;
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  /* Hide desktop-only topbar actions on mobile */
+  .vault-top-actions > .vault-icon-btn:not(.vault-hamburger),
+  .vault-top-actions > .vault-profile-button {
+    display: none;
+  }
+}
+
+/* ── Mobile drawer backdrop ── */
+.vault-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background: rgba(8, 7, 13, 0.72);
+  backdrop-filter: blur(4px);
+  animation: vault-fade-in 0.18s ease;
+}
+
+/* ── Mobile slide-out drawer ── */
+.vault-mobile-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 50;
+  display: flex;
+  width: min(300px, 85vw);
+  flex-direction: column;
+  border-left: 1px solid var(--border);
+  background: var(--surface-raised);
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.35);
+  animation: vault-slide-in 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  overflow-y: auto;
+}
+
+.vault-shell.vault-light .vault-mobile-drawer {
+  background: var(--surface-raised);
+  box-shadow: -12px 0 40px rgba(43, 30, 70, 0.18);
+}
+
+@keyframes vault-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes vault-slide-in {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}
+
+.vault-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 14px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.vault-drawer-header .vault-brand {
+  pointer-events: none;
+}
+
+.vault-drawer-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 10px;
+}
+
+.vault-drawer-nav .vault-nav-item {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 13px;
+}
+
+.vault-drawer-nav .vault-nav-item > span {
+  flex: 1;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.vault-drawer-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 10px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.vault-drawer-footer .vault-nav-item {
+  width: 100%;
+  min-height: 44px;
+  font-size: 13px;
+}
+
+.vault-drawer-footer .vault-nav-item > span {
+  font-size: 13px;
+}
+
+.vault-drawer-upgrade {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 11px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(167, 139, 250, 0.18);
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.vault-shell.vault-light .vault-drawer-upgrade {
+  color: var(--accent-strong);
+  background: rgba(121, 82, 214, 0.08);
+}
+
+.vault-drawer-upgrade svg {
+  width: 15px;
+  height: 15px;
+}
+
+.vault-drawer-signout {
+  color: #fb7185 !important;
+}
+
+.vault-drawer-signout:hover {
+  background: rgba(244, 63, 94, 0.08) !important;
+  color: #fb7185 !important;
+}

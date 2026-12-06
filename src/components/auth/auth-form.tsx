@@ -88,8 +88,7 @@ export function AuthForm({ mode, initialErrorCode }: AuthFormProps) {
         return;
       }
 
-      router.replace("/vault/");
-      router.refresh();
+      router.replace("/dashboard/");
     } catch (error) {
       console.error(
         isSignup ? "Supabase sign-up request failed:" : "Supabase sign-in request failed:",
@@ -110,7 +109,7 @@ export function AuthForm({ mode, initialErrorCode }: AuthFormProps) {
 
       <div className="relative grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-white bg-white shadow-[0_30px_100px_-45px_rgba(29,43,76,0.35)] lg:min-h-[650px] lg:grid-cols-[1fr_0.95fr]">
         <section className="hidden flex-col justify-between bg-[#17213a] p-12 text-white lg:flex">
-          <Link href="/login" className="flex items-center gap-3 font-semibold tracking-tight">
+          <Link href="/login/" className="flex items-center gap-3 font-semibold tracking-tight">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10">
               <ShieldCheck className="h-5 w-5 text-indigo-200" />
             </span>
@@ -135,7 +134,7 @@ export function AuthForm({ mode, initialErrorCode }: AuthFormProps) {
         <section className="flex items-center justify-center px-6 py-10 sm:px-12 lg:px-14">
           <div className="w-full max-w-md">
             <Link
-              href="/login"
+              href="/login/"
               className="mb-10 inline-flex items-center gap-2 font-semibold tracking-tight text-slate-900 lg:hidden"
             >
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-50 text-indigo-700">
@@ -293,7 +292,7 @@ export function AuthForm({ mode, initialErrorCode }: AuthFormProps) {
             <p className="mt-7 text-center text-sm text-slate-500">
               {isSignup ? "Already have an account?" : "New to Ziza Vault?"}{" "}
               <Link
-                href={isSignup ? "/login" : "/signup"}
+                href={isSignup ? "/login/" : "/signup/"}
                 className="font-semibold text-indigo-700 hover:text-indigo-900"
               >
                 {isSignup ? "Sign in" : "Create an account"}

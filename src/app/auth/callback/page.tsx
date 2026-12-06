@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/utils/supabase/client";
 
 export default function AuthCallbackPage() {
@@ -22,7 +23,7 @@ export default function AuthCallbackPage() {
       }
 
       if (data.session) {
-        router.replace("/vault/");
+        router.replace("/dashboard/");
         return;
       }
 
@@ -39,9 +40,9 @@ export default function AuthCallbackPage() {
   return (
     <main className="grid min-h-screen place-items-center px-6 text-center">
       <p role="status" className="max-w-md text-sm text-slate-400">{message}</p>
-      <a href="/login/" className="mt-4 text-sm font-medium text-violet-300 hover:text-violet-200">
+      <Link href="/login/" className="mt-4 text-sm font-medium text-violet-300 hover:text-violet-200">
         Back to sign in
-      </a>
+      </Link>
     </main>
   );
 }

@@ -19,6 +19,8 @@
 
 # production
 /build
+/dist-vault
+/dist-electron
 
 # misc
 .DS_Store

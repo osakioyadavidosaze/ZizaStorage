@@ -1,0 +1,14 @@
+{
+  "appId": "com.zizavault.app",
+  "appName": "Ziza Vault",
+  "webDir": "out",
+  "backgroundColor": "#09090b",
+  "server": {
+    "url": "https://zizastorage.vercel.app",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": true,
+    "webContentsDebuggingEnabled": true
+  }
+}

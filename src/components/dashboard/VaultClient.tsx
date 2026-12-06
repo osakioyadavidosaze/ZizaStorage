@@ -10,6 +10,8 @@ import {
   type ReactNode,
 } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowDownToLine,
   AudioLines,
@@ -23,6 +25,7 @@ import {
   Image as ImageIcon,
   LockKeyhole,
   LogOut,
+  Menu,
   Minus,
   Moon,
   MoreHorizontal,
@@ -136,6 +139,7 @@ function createStoragePath(userId: string, fileName: string) {
 }
 
 export function VaultClient() {
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [files, setFiles] = useState<VaultFile[]>([]);
   const [folders, setFolders] = useState<VaultFolder[]>([]);
@@ -158,6 +162,7 @@ export function VaultClient() {
   const [isLocked, setIsLocked] = useState(false);
   const [pinEntry, setPinEntry] = useState("");
   const [pinError, setPinError] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
   const isElectronWindow = useSyncExternalStore(
     subscribeToElectronWindow,
     getElectronWindowState,
@@ -220,7 +225,7 @@ export function VaultClient() {
         if (!active) return;
         if (authResult.error) throw authResult.error;
         if (!authResult.data.user) {
-          window.location.replace("/login/");
+          router.replace("/login/");
           return;
         }
 
@@ -244,11 +249,22 @@ export function VaultClient() {
     return () => {
       active = false;
     };
-  }, [refreshVault]);
+  }, [refreshVault, router]);
 
   useEffect(() => {
     window.localStorage.setItem("ziza-vault-theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    document.body.style.overflow = "hidden";
+    function onKey(e: KeyboardEvent) { if (e.key === "Escape") setMenuOpen(false); }
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
 
   const liveFiles = files.filter((file) => !file.deleted_at);
   const trashFiles = files.filter((file) => Boolean(file.deleted_at));
@@ -435,7 +451,7 @@ export function VaultClient() {
       setNotice(`Could not sign out: ${error.message}`);
       return;
     }
-    window.location.replace("/login/");
+    router.replace("/login/");
   }
 
   async function configurePin() {
@@ -489,7 +505,7 @@ export function VaultClient() {
     return <main className="vault-loading"><span className="vault-spinner" /><p>Opening your private space…</p></main>;
   }
   if (message && !user) {
-    return <main className="vault-loading"><p role="alert">{message}</p><a href="/login/">Return to sign in</a></main>;
+    return <main className="vault-loading"><p role="alert">{message}</p><Link href="/login/">Return to sign in</Link></main>;
   }
 
   return (
@@ -512,10 +528,10 @@ export function VaultClient() {
       ) : (
         <>
           <aside className="vault-sidebar">
-            <a href="/vault/" className="vault-brand">
+            <Link href="/vault/" className="vault-brand">
               <span className="vault-brand-mark"><ShieldCheck /></span>
               <span><strong>Ziza Vault</strong><small>Your private cloud</small></span>
-            </a>
+            </Link>
             <button type="button" className="vault-upload-cta" onClick={() => document.getElementById("vault-file-input")?.click()}>
               <Upload /> Upload files <span>+</span>
             </button>
@@ -572,8 +588,44 @@ export function VaultClient() {
                 <button type="button" className="vault-icon-btn" onClick={() => void configurePin()} aria-label={pinRecord ? "Remove device PIN lock" : "Set a device PIN lock"}><LockKeyhole /></button>
                 <button type="button" className="vault-profile-button" title={user?.email ?? "Account"}><span>{(user?.email?.[0] ?? "Z").toUpperCase()}</span><strong>{user?.email ?? "Ziza account"}</strong></button>
                 <button type="button" className="vault-icon-btn" onClick={() => void signOut()} aria-label="Sign out"><LogOut /></button>
+                <button type="button" className="vault-hamburger vault-icon-btn" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>{menuOpen ? <X /> : <Menu />}</button>
               </div>
             </header>
+
+            {menuOpen && (
+              <>
+                <div className="vault-drawer-backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />
+                <nav className="vault-mobile-drawer" aria-label="Mobile navigation">
+                  <div className="vault-drawer-header">
+                    <span className="vault-brand">
+                      <span className="vault-brand-mark"><ShieldCheck /></span>
+                      <span><strong>Ziza Vault</strong><small>Your private cloud</small></span>
+                    </span>
+                    <button type="button" className="vault-icon-btn" aria-label="Close menu" onClick={() => setMenuOpen(false)}><X /></button>
+                  </div>
+                  <div className="vault-drawer-nav">
+                    {navItems.map((item) => (
+                      <button key={item.key} type="button" className={`vault-nav-item ${section === item.key ? "active" : ""}`} onClick={() => { setSection(item.key); setMenuOpen(false); }}>
+                        {item.icon}<span>{item.label}</span>{item.count !== undefined && <small>{item.count}</small>}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="vault-drawer-footer">
+                    {!isPro && (
+                      <button type="button" className="vault-upgrade-link vault-drawer-upgrade" onClick={() => { setUpgradeOpen(true); setMenuOpen(false); }}>
+                        <Sparkles /> Get 10 GB with Pro
+                      </button>
+                    )}
+                    <button type="button" className="vault-nav-item" onClick={() => { setTheme((v) => v === "dark" ? "light" : "dark"); }}>
+                      {theme === "dark" ? <Sun /> : <Moon />}<span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
+                    </button>
+                    <button type="button" className="vault-nav-item vault-drawer-signout" onClick={() => { void signOut(); setMenuOpen(false); }}>
+                      <LogOut /><span>Sign out</span>
+                    </button>
+                  </div>
+                </nav>
+              </>
+            )}
 
             <section className="vault-content">
               <div className="vault-page-heading">
